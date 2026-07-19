@@ -176,13 +176,7 @@ PokerNoSql.Web
 
 ---
 
-# Diagramas
-
-Todos os diagramas utilizados no desenvolvimento encontram-se disponíveis na pasta:
-
-```
-wwwroot/images/diagramas
-```
+# Diagramas Mermaid — Poker NoSQL
 
 São disponibilizados:
 
@@ -191,6 +185,357 @@ São disponibilizados:
 - Modelo Lógico (Baixo Nível)
 - Arquitetura da Aplicação
 - Fluxo da Simulação de uma Mão
+
+## 01_modelo_conceitual_er.mmd
+
+```mermaid
+erDiagram
+    JOGADOR {
+        string id PK
+        string nome
+        string pais
+        decimal saldo
+        string nivel
+        datetime dataCadastro
+        int totalMaosJogadas
+        int totalVitorias
+        decimal maiorPoteVencido
+        decimal totalGanhos
+        decimal totalPerdas
+    }
+
+    MESA {
+        string id PK
+        string nome
+        string tipo
+        string status
+        decimal smallBlind
+        decimal bigBlind
+        int limiteJogadores
+        datetime dataCriacao
+    }
+
+    ASSENTO_MESA {
+        int posicao
+        decimal stackAtual
+    }
+
+    MAO {
+        string id PK
+        datetime dataHoraInicio
+        datetime dataHoraFim
+        decimal poteFinal
+        string status
+        string nomeVencedor
+        string classificacaoVencedora
+        string resultadoDescricao
+    }
+
+    PARTICIPACAO {
+        boolean ehBot
+        int posicao
+        decimal stackInicial
+        decimal stackFinal
+        decimal valorApostado
+        string resultado
+        decimal valorGanho
+        boolean desistiu
+        long pontuacaoFinal
+        string classificacao
+    }
+
+    ACAO {
+        string tipoAcao
+        string rodada
+        decimal valor
+        int ordem
+        datetime dataHora
+    }
+
+    CARTA {
+        string valor
+        string naipe
+        int forca
+    }
+
+    TRANSACAO {
+        string id PK
+        string tipo
+        decimal valor
+        datetime dataHora
+        string status
+        string descricao
+    }
+
+    JOGADOR ||--o{ ASSENTO_MESA : ocupa
+    MESA ||--o{ ASSENTO_MESA : possui
+
+    MESA ||--o{ MAO : hospeda
+    MAO ||--|{ PARTICIPACAO : possui
+    JOGADOR o|--o{ PARTICIPACAO : realiza
+
+    PARTICIPACAO ||--|{ CARTA : recebe_privadas
+    MAO ||--|{ CARTA : revela_comunitarias
+
+    PARTICIPACAO ||--o{ ACAO : executa
+    MAO ||--o{ ACAO : registra
+
+    JOGADOR ||--o{ TRANSACAO : possui
+    MAO o|--o{ TRANSACAO : origina
+```
+
+## 02_modelo_logico_alto_nivel.mmd
+
+```mermaid
+flowchart TB
+    DB["Banco de dados: poker_simulator"]:::database
+
+    J["Collection: jogadores<br/><br/>Dados do jogador<br/>Estatisticas incorporadas"]:::collection
+    M["Collection: mesas<br/><br/>Configuração da mesa<br/>JogadoresSentados incorporados"]:::collection
+    H["Collection: maos<br/><br/>CartasComunitarias incorporadas<br/>Participantes incorporados<br/>CartasPrivadas incorporadas<br/>Acoes incorporadas"]:::aggregate
+    T["Collection: transacoes<br/><br/>Resultado financeiro<br/>Referencia incorporada"]:::collection
+
+    DB --> J
+    DB --> M
+    DB --> H
+    DB --> T
+
+    H -. "IdMesa_REF" .-> M
+    H -. "Participantes[].IdJogador_REF" .-> J
+    M -. "JogadoresSentados[].IdJogador_REF" .-> J
+    T -. "IdJogador_REF" .-> J
+    T -. "Referencia.IdMao_REF" .-> H
+
+    N["As associações entre collections são referências por identificador.<br/>Os dados acessados em conjunto são incorporados no mesmo documento."]:::note
+    H --- N
+
+    classDef database fill:#202938,stroke:#111827,color:#ffffff,stroke-width:2px;
+    classDef collection fill:#e8f1ff,stroke:#2563eb,color:#111827,stroke-width:2px;
+    classDef aggregate fill:#dcfce7,stroke:#16a34a,color:#111827,stroke-width:3px;
+    classDef note fill:#fff7d6,stroke:#ca8a04,color:#111827,stroke-dasharray: 5 5;
+```
+
+## 03_modelo_logico_baixo_nivel.mmd
+
+```mermaid
+classDiagram
+    direction LR
+
+    class JogadorDocument {
+        <<collection jogadores>>
+        +string _id
+        +string Nome
+        +string Pais
+        +decimal Saldo
+        +string Nivel
+        +datetime DataCadastro
+        +EstatisticasJogador Estatisticas
+    }
+
+    class EstatisticasJogador {
+        <<embedded document>>
+        +int TotalMaosJogadas
+        +int TotalVitorias
+        +decimal MaiorPoteVencido
+        +decimal TotalGanhos
+        +decimal TotalPerdas
+    }
+
+    class MesaDocument {
+        <<collection mesas>>
+        +string _id
+        +string Nome
+        +string Tipo
+        +string Status
+        +decimal SmallBlind
+        +decimal BigBlind
+        +int LimiteJogadores
+        +datetime DataCriacao
+        +JogadorSentado[] JogadoresSentados
+    }
+
+    class JogadorSentado {
+        <<embedded document>>
+        +string IdJogador_REF
+        +string Nome
+        +int Posicao
+        +decimal StackAtual
+    }
+
+    class MaoDocument {
+        <<collection maos>>
+        +string _id
+        +string IdMesa_REF
+        +string NomeMesa
+        +datetime DataHoraInicio
+        +datetime DataHoraFim
+        +decimal PoteFinal
+        +string Status
+        +string Vencedor_REF
+        +string NomeVencedor
+        +string ClassificacaoVencedora
+        +string ResultadoDescricao
+        +Carta[] CartasComunitarias
+        +ParticipanteMao[] Participantes
+        +AcaoPoker[] Acoes
+    }
+
+    class Carta {
+        <<embedded document>>
+        +string Valor
+        +string Naipe
+        +int Forca
+    }
+
+    class ParticipanteMao {
+        <<embedded document>>
+        +string IdJogador_REF
+        +string Nome
+        +boolean EhBot
+        +int Posicao
+        +decimal StackInicial
+        +decimal StackFinal
+        +decimal ValorApostado
+        +string Resultado
+        +decimal ValorGanho
+        +boolean Desistiu
+        +Carta[] CartasPrivadas
+        +long PontuacaoFinal
+        +string Classificacao
+    }
+
+    class AcaoPoker {
+        <<embedded document>>
+        +string IdJogador_REF
+        +string Nome
+        +string TipoAcao
+        +string Rodada
+        +decimal Valor
+        +int Ordem
+        +datetime DataHora
+    }
+
+    class TransacaoDocument {
+        <<collection transacoes>>
+        +string _id
+        +string IdJogador_REF
+        +string Tipo
+        +decimal Valor
+        +datetime DataHora
+        +string Status
+        +ReferenciaTransacao Referencia
+    }
+
+    class ReferenciaTransacao {
+        <<embedded document>>
+        +string IdMao_REF
+        +string Descricao
+    }
+
+    JogadorDocument *-- "1" EstatisticasJogador : Estatisticas
+    MesaDocument *-- "0..*" JogadorSentado : JogadoresSentados
+
+    MaoDocument *-- "5" Carta : CartasComunitarias
+    MaoDocument *-- "3..6" ParticipanteMao : Participantes
+    ParticipanteMao *-- "2" Carta : CartasPrivadas
+    MaoDocument *-- "0..*" AcaoPoker : Acoes
+
+    TransacaoDocument *-- "1" ReferenciaTransacao : Referencia
+
+    MaoDocument ..> MesaDocument : IdMesa_REF
+    ParticipanteMao ..> JogadorDocument : IdJogador_REF
+    JogadorSentado ..> JogadorDocument : IdJogador_REF
+    AcaoPoker ..> JogadorDocument : IdJogador_REF
+    TransacaoDocument ..> JogadorDocument : IdJogador_REF
+    ReferenciaTransacao ..> MaoDocument : IdMao_REF
+```
+
+## 04_arquitetura_aplicacao.mmd
+
+```mermaid
+flowchart LR
+    U["Usuário<br/>Navegador"]:::actor
+
+    subgraph WEB["ASP.NET Core MVC"]
+        V["Views Razor<br/>Bootstrap"]:::ui
+        C["Controllers<br/>Home, Jogadores, Mesas,<br/>Poker e Historico"]:::app
+        E["PokerEngine<br/>Baralho, bots, apostas<br/>e avaliação da mão"]:::service
+        R["PokerRepository<br/>Inserção, consulta,<br/>atualização e exclusão"]:::service
+        MC["MongoContext<br/>MongoDB.Driver"]:::driver
+        MD["Models<br/>Jogador, Mesa, Mao,<br/>Transacao e subdocumentos"]:::model
+    end
+
+    A[("MongoDB Atlas<br/>poker_simulator")]:::database
+
+    U --> V
+    V --> C
+    C --> E
+    C --> R
+    E --> MD
+    R --> MD
+    R --> MC
+    MC --> A
+    C --> V
+
+    classDef actor fill:#f3f4f6,stroke:#374151,color:#111827,stroke-width:2px;
+    classDef ui fill:#e0f2fe,stroke:#0284c7,color:#111827,stroke-width:2px;
+    classDef app fill:#ede9fe,stroke:#7c3aed,color:#111827,stroke-width:2px;
+    classDef service fill:#dcfce7,stroke:#16a34a,color:#111827,stroke-width:2px;
+    classDef driver fill:#fef3c7,stroke:#d97706,color:#111827,stroke-width:2px;
+    classDef model fill:#fce7f3,stroke:#db2777,color:#111827,stroke-width:2px;
+    classDef database fill:#202938,stroke:#111827,color:#ffffff,stroke-width:2px;
+```
+
+## 05_fluxo_simulacao_mao.mmd
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor Usuario
+    participant View as View Nova Mão
+    participant Controller as PokerController
+    participant Repository as PokerRepository
+    participant Engine as PokerEngine
+    participant Mongo as MongoDB Atlas
+
+    Usuario->>View: Seleciona jogador, mesa, bots e ação
+    View->>Controller: Envia NovaMaoRequest
+
+    Controller->>Repository: ObterJogadorAsync(IdJogador)
+    Repository->>Mongo: Consulta jogadores
+    Mongo-->>Repository: Documento Jogador
+
+    Controller->>Repository: ObterMesaAsync(IdMesa)
+    Repository->>Mongo: Consulta mesas
+    Mongo-->>Repository: Documento Mesa
+
+    Controller->>Engine: GerarMaoSimulada(jogador, mesa, request)
+
+    activate Engine
+    Engine->>Engine: Valida saldo e status da mesa
+    Engine->>Engine: Cria e embaralha baralho
+    Engine->>Engine: Cria bots e distribui cartas
+    Engine->>Engine: Registra blinds e ações
+    Engine->>Engine: Simula flop, turn e river
+    Engine->>Engine: Avalia combinações
+    Engine->>Engine: Calcula pote, vencedor e stacks finais
+    Engine-->>Controller: Documento Mao completo
+    deactivate Engine
+
+    Controller->>Repository: SalvarResultadoMaoAsync(mao, jogador)
+
+    activate Repository
+    Repository->>Mongo: Insere documento em maos
+    Repository->>Mongo: Atualiza saldo e estatísticas em jogadores
+    Repository->>Mongo: Insere resultado em transacoes
+    Mongo-->>Repository: Operações confirmadas
+    Repository-->>Controller: Concluído
+    deactivate Repository
+
+    Controller-->>View: Redireciona para detalhes/histórico
+    View-->>Usuario: Exibe cartas, ações, pote e vencedor
+```
 
 ---
 

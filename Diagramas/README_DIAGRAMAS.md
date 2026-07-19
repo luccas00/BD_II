@@ -8,10 +8,6 @@ Arquivos preparados de acordo com a implementação atual do projeto ASP.NET Cor
 
 Modelo conceitual em notação Entidade-Relacionamento equivalente, usando cardinalidades no padrão Crow's Foot.
 
-Use como:
-
-> Figura 1 — Modelo conceitual do sistema.
-
 ### `02_modelo_logico_alto_nivel.mmd`
 
 Apresenta as quatro collections e as decisões principais de incorporação e referência:
@@ -21,17 +17,9 @@ Apresenta as quatro collections e as decisões principais de incorporação e re
 - `maos`;
 - `transacoes`.
 
-Use como:
-
-> Figura 2 — Projeto lógico NoSQL de alto nível.
-
 ### `03_modelo_logico_baixo_nivel.mmd`
 
 Apresenta campos, arrays, documentos incorporados e referências da estrutura persistida pelo código C#.
-
-Use como:
-
-> Figura 3 — Projeto lógico NoSQL de baixo nível.
 
 ## Diagramas complementares
 
@@ -39,13 +27,9 @@ Use como:
 
 Mostra a arquitetura ASP.NET Core MVC, `PokerEngine`, repositório, driver oficial e MongoDB Atlas.
 
-Pode ser usado no artigo ou na apresentação.
-
 ### `05_fluxo_simulacao_mao.mmd`
 
 Mostra a sequência completa desde o formulário de nova mão até a gravação em `maos`, atualização de `jogadores` e inserção em `transacoes`.
-
-É especialmente útil no vídeo.
 
 ## Como gerar as imagens
 
