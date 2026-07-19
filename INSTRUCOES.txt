@@ -1,0 +1,34 @@
+Video: 
+
+Repositorio: https://github.com/luccas00/BD_II
+
+Aplicação: https://pokernosqlweb.azurewebsites.net/
+
+
+Como executar:
+
+1 - Clone o projeto
+git clone https://github.com/luccas00/BD_II
+
+2 - Configure o MongoDB Atlas
+Edite o arquivo:
+
+appsettings.json
+Configure:
+
+{
+  "MongoDb": {
+    "ConnectionString": "...",
+    "DatabaseName": "poker_online"
+  }
+}
+
+
+3 - Execute
+dotnet restore
+dotnet run
+
+ou utilize o Visual Studio.
+
+ou use pela aplicação online: https://pokernosqlweb.azurewebsites.net/
+
