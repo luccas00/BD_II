@@ -5,7 +5,7 @@
 ## Integrantes
 
 - **Luccas Carneiro** – 20.1.8015
-- **Thiago Ker** – 23.1.1111
+- **Thiago Ker** – 23.2.8019
 
 ---
 
