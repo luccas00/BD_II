@@ -4,6 +4,9 @@ Repositorio: https://github.com/luccas00/BD_II
 
 Aplicação: https://pokernosqlweb.azurewebsites.net/
 
+Relatorio: https://github.com/luccas00/BD_II/blob/main/Relatorio.pdf
+
+
 
 Como executar:
 
