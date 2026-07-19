@@ -1,0 +1,15 @@
+@model Jogador
+@{
+    ViewData["Title"] = "Excluir jogador";
+}
+
+<section class="content-card confirm-card">
+    <div class="confirm-icon">!</div>
+    <span class="eyebrow text-danger">CONFIRMAÇÃO</span>
+    <h1>Excluir @Model.Nome?</h1>
+    <p>O documento do jogador será removido, mas as mãos já registradas continuarão preservadas como histórico.</p>
+    <form asp-action="Excluir" asp-route-id="@Model.Id" method="post" class="d-flex justify-content-center gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        <button class="btn btn-danger" type="submit">Excluir jogador</button>
+    </form>
+</section>

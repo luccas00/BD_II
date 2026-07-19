@@ -1,0 +1,25 @@
+DIAGRAMAS DA PÁGINA SOBRE
+
+Para renderização na aplicação web, use preferencialmente SVG.
+
+Vantagens do SVG:
+- permanece nítido em qualquer tamanho;
+- textos ficam legíveis ao ampliar;
+- é responsivo;
+- normalmente ocupa menos espaço que PNG em diagramas;
+- o usuário pode abrir o arquivo em uma nova aba e ampliar sem perda de qualidade.
+
+Exporte os diagramas no Mermaid Live Editor em SVG e substitua os arquivos provisórios
+desta pasta, mantendo exatamente estes nomes:
+
+01_modelo_conceitual_er.svg
+02_modelo_logico_alto_nivel.svg
+03_modelo_logico_baixo_nivel.svg
+04_arquitetura_aplicacao.svg
+05_fluxo_simulacao_mao.svg
+
+Não é necessário alterar o código da view se os nomes forem preservados.
+
+PNG também funciona, mas exigiria trocar as extensões em Views/Home/Sobre.cshtml.
+O código Mermaid não foi renderizado diretamente no navegador para evitar dependência
+de JavaScript externo e manter a página simples e estável.

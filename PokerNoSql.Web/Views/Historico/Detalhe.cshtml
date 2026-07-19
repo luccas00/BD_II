@@ -1,0 +1,134 @@
+@model Mao
+@{
+    ViewData["Title"] = "Detalhe da mão";
+    var rodadas = new[] { "pre-flop", "flop", "turn", "river" };
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow text-success">DOCUMENTO MÃO</span>
+        <h1>@Model.NomeMesa</h1>
+        <p>
+            @Model.DataHoraInicio.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss") ·
+            @(Model.EhInterativa ? "modo interativo" : "modo simulado") ·
+            ID <code>@Model.Id</code>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">Voltar</a>
+        @if (Model.EmAndamento && Model.EhInterativa)
+        {
+            <a class="btn btn-poker" asp-controller="Poker" asp-action="Partida" asp-route-id="@Model.Id">Continuar mão</a>
+        }
+        else
+        {
+            <a class="btn btn-outline-poker" asp-controller="Poker" asp-action="NovaMao">Simular</a>
+            <a class="btn btn-poker" asp-controller="Poker" asp-action="Jogar">Jogar</a>
+        }
+    </div>
+</div>
+
+@if (Model.EmAndamento)
+{
+    <section class="game-status-bar mb-4">
+        <div><span>STATUS</span><strong>Em andamento</strong></div>
+        <div><span>RODADA</span><strong>@Model.RodadaAtual</strong></div>
+        <div><span>POTE ATUAL</span><strong>@Model.PoteAtual.ToString("N2")</strong></div>
+        <div><span>AÇÕES</span><strong>@Model.Acoes.Count</strong></div>
+    </section>
+}
+else
+{
+    <section class="result-banner mb-4">
+        <div>
+            <span>RESULTADO</span>
+            <h2>@Model.ResultadoDescricao</h2>
+            <p class="mb-0">Pote final: <strong>@Model.PoteFinal.ToString("N2") fichas</strong></p>
+        </div>
+        <div class="winner-badge">🏆</div>
+    </section>
+}
+
+<section class="poker-board mb-4">
+    <span class="board-label">CARTAS COMUNITÁRIAS</span>
+    <div class="cards-row">
+        @foreach (var carta in Model.CartasComunitarias)
+        {
+            <partial name="_Carta" model="carta" />
+        }
+        @if (Model.EmAndamento)
+        {
+            @for (var i = Model.CartasComunitarias.Count; i < 5; i++)
+            {
+                <span class="playing-card card-back">♠</span>
+            }
+        }
+    </div>
+</section>
+
+<div class="row g-4 mb-4">
+    @foreach (var participante in Model.Participantes.OrderBy(x => x.Posicao))
+    {
+        var classeResultado = participante.Resultado is "venceu" or "empatou" ? "participant-winner" : participante.Desistiu ? "participant-fold" : string.Empty;
+        var ocultarCartas = Model.EmAndamento && participante.EhBot;
+        <div class="col-md-6 col-xl-4">
+            <article class="participant-card @classeResultado">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <small>@(participante.EhBot ? "BOT" : "JOGADOR HUMANO") · POSIÇÃO @participante.Posicao</small>
+                        <h3>@participante.Nome</h3>
+                    </div>
+                    <span class="status-pill">@(Model.EmAndamento? participante.Desistiu ? "fold" : "ativo" : participante.Resultado)</span>
+                </div>
+                <div class="cards-row cards-small my-3">
+                    @if (ocultarCartas)
+                    {
+                        <span class="playing-card card-back">♠</span>
+                        <span class="playing-card card-back">♠</span>
+                    }
+                    else
+                    {
+                        @foreach (var carta in participante.CartasPrivadas)
+                        {
+                            <partial name="_Carta" model="carta" />
+                        }
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(participante.Classificacao) && !ocultarCartas)
+                {
+                    <p class="hand-classification">@participante.Classificacao</p>
+                }
+                <dl class="detail-list">
+                    <div><dt>Stack inicial</dt><dd>@participante.StackInicial.ToString("N2")</dd></div>
+                    <div><dt>Apostado</dt><dd>@participante.ValorApostado.ToString("N2")</dd></div>
+                    <div><dt>Prêmio</dt><dd>@participante.ValorGanho.ToString("N2")</dd></div>
+                    <div><dt>Stack atual/final</dt><dd><strong>@((Model.EmAndamento ? participante.StackAtual : participante.StackFinal).ToString("N2"))</strong></dd></div>
+                </dl>
+            </article>
+        </div>
+    }
+</div>
+
+<section class="content-card">
+    <div class="section-heading"><div><span class="eyebrow text-success">ARRAY EMBUTIDO</span><h2>Linha do tempo de ações</h2></div><span class="status-pill">@Model.Acoes.Count ações</span></div>
+
+    @foreach (var rodada in rodadas)
+    {
+        var acoesRodada = Model.Acoes.Where(x => x.Rodada == rodada).OrderBy(x => x.Ordem).ToList();
+        if (acoesRodada.Count == 0) { continue; }
+
+        <div class="round-block">
+            <h3>@rodada</h3>
+            <div class="action-timeline">
+                @foreach (var acao in acoesRodada)
+                {
+                    <div class="action-item">
+                        <span class="action-order">@acao.Ordem</span>
+                        <div><strong>@acao.Nome</strong><small>@acao.TipoAcao</small></div>
+                        <span class="action-value">@(acao.Valor > 0 ? acao.Valor.ToString("N2") : "—")</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>

@@ -1,0 +1,718 @@
+@{
+    ViewData["Title"] = "Sobre o projeto";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/sobre.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/sobre.js" asp-append-version="true"></script>
+}
+
+<section class="about-hero mb-4">
+    <div class="about-hero-content">
+        <span class="eyebrow">CSI603 · BANCO DE DADOS II</span>
+        <h1>Simulador de Poker Texas Hold'em com persistência documental</h1>
+        <p>
+            Aplicação web construída para demonstrar, de forma prática, como partidas de poker podem ser
+            registradas, atualizadas e consultadas em um banco de dados NoSQL orientado a documentos.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-poker" href="#funcionamento">Conhecer o funcionamento</a>
+            <a class="btn btn-outline-light" href="#diagramas">Ver diagramas</a>
+        </div>
+    </div>
+
+    <div class="about-authors">
+        <span>Desenvolvido por</span>
+        <strong>Luccas Carneiro</strong>
+        <small>20.1.8015</small>
+        <strong>Thiago Ker</strong>
+        <small>23.1.1111</small>
+    </div>
+
+    <div class="hero-symbols" aria-hidden="true">♠ <span>♥</span> ♣ <span>♦</span></div>
+</section>
+
+<nav class="about-summary-nav mb-4" aria-label="Navegação da página Sobre">
+    <a href="#projeto">Projeto</a>
+    <a href="#funcionamento">Funcionamento</a>
+    <a href="#funcionalidades">Funcionalidades</a>
+    <a href="#como-usar">Como usar</a>
+    <a href="#nosql">Modelo NoSQL</a>
+    <a href="#requisitos">Requisitos</a>
+    <a href="#diagramas">Diagramas</a>
+</nav>
+
+<section id="projeto" class="about-section content-card mb-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">VISÃO GERAL</span>
+            <h2>Sobre o projeto</h2>
+        </div>
+        <span class="about-section-number">01</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <p class="about-lead">
+                O Poker NoSQL é um Sistema de Banco de Dados não relacional que representa partidas de
+                Texas Hold'em. O sistema permite cadastrar jogadores e mesas, simular partidas completas,
+                jogar uma mão interativa contra bots e consultar todo o histórico persistido.
+            </p>
+
+            <p>
+                O domínio foi escolhido por possuir informações naturalmente agrupadas: uma mão contém
+                participantes, cartas privadas, cartas comunitárias, ações ordenadas, apostas e resultado.
+                Esses dados são consultados em conjunto e se encaixam bem em um documento agregado.
+            </p>
+
+            <p class="mb-0">
+                O foco principal não é construir uma plataforma de apostas ou um jogo multiplayer completo.
+                O objetivo é demonstrar inserção, consulta, atualização e organização de dados NoSQL por meio
+                de uma aplicação funcional e fácil de testar.
+            </p>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="about-facts-grid">
+                <div class="about-fact">
+                    <span>Tipo de sistema</span>
+                    <strong>Aplicação web</strong>
+                    <small>ASP.NET Core MVC</small>
+                </div>
+                <div class="about-fact">
+                    <span>SGBD</span>
+                    <strong>MongoDB Atlas</strong>
+                    <small>Banco documental</small>
+                </div>
+                <div class="about-fact">
+                    <span>Linguagem</span>
+                    <strong>C#</strong>
+                    <small>.NET 9</small>
+                </div>
+                <div class="about-fact">
+                    <span>Comunicação</span>
+                    <strong>MongoDB.Driver</strong>
+                    <small>Sem ORM</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="funcionamento" class="about-section mb-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">DOIS MODOS DE EXECUÇÃO</span>
+            <h2>Como o sistema funciona</h2>
+        </div>
+        <span class="about-section-number">02</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <article class="mode-card mode-card-fast">
+                <div class="mode-icon">▶</div>
+                <div>
+                    <span class="eyebrow">SIMULAÇÃO RÁPIDA</span>
+                    <h3>Gerar uma partida completa</h3>
+                    <p>
+                        O usuário seleciona o jogador, a mesa, a quantidade de bots e uma ação inicial.
+                        Em seguida, o sistema executa automaticamente as rodadas, avalia as mãos, define
+                        o vencedor e persiste o documento completo.
+                    </p>
+                    <ul>
+                        <li>Ideal para demonstração rápida ao professor.</li>
+                        <li>Gera dados completos com apenas um clique.</li>
+                        <li>Facilita a inspeção das collections no MongoDB.</li>
+                    </ul>
+                    <a class="btn btn-outline-poker" asp-controller="Poker" asp-action="NovaMao">Abrir simulação</a>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-lg-6">
+            <article class="mode-card mode-card-play">
+                <div class="mode-icon">♠</div>
+                <div>
+                    <span class="eyebrow">MÃO INTERATIVA</span>
+                    <h3>Jogar contra os bots</h3>
+                    <p>
+                        O jogador visualiza suas cartas e escolhe ações durante o pre-flop, flop, turn e
+                        river. Os bots respondem automaticamente e o documento da mão é atualizado após
+                        cada etapa até o fold ou showdown.
+                    </p>
+                    <ul>
+                        <li>Uma pessoa contra dois a cinco bots.</li>
+                        <li>Ações: check, call, raise, fold e all-in.</li>
+                        <li>Opção de jogar outra mão ao finalizar.</li>
+                    </ul>
+                    <a class="btn btn-poker" asp-controller="Poker" asp-action="Jogar">Jogar uma mão</a>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <div class="process-strip mt-4">
+        <div>
+            <span>1</span>
+            <strong>Entrada</strong>
+            <small>Jogador, mesa e configuração</small>
+        </div>
+        <div>
+            <span>2</span>
+            <strong>Processamento</strong>
+            <small>Baralho, bots, ações e rodadas</small>
+        </div>
+        <div>
+            <span>3</span>
+            <strong>Persistência</strong>
+            <small>Documentos no MongoDB Atlas</small>
+        </div>
+        <div>
+            <span>4</span>
+            <strong>Consulta</strong>
+            <small>Dashboard, histórico e detalhes</small>
+        </div>
+    </div>
+</section>
+
+<section id="funcionalidades" class="about-section content-card mb-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">ESCOPO IMPLEMENTADO</span>
+            <h2>Principais funcionalidades</h2>
+        </div>
+        <span class="about-section-number">03</span>
+    </div>
+
+    <div class="feature-grid">
+        <article class="feature-card">
+            <span class="feature-icon">👤</span>
+            <h3>Jogadores</h3>
+            <p>Cadastro, consulta, edição, exclusão, saldo e estatísticas acumuladas.</p>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon">♣</span>
+            <h3>Mesas</h3>
+            <p>Configuração de blinds, limite de participantes, tipo e situação da mesa.</p>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon">⚡</span>
+            <h3>Simulação automática</h3>
+            <p>Execução completa de uma mão para geração rápida de dados consistentes.</p>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon">🎮</span>
+            <h3>Partida interativa</h3>
+            <p>Decisões do usuário em cada rodada contra bots controlados pela aplicação.</p>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon">🃏</span>
+            <h3>Motor de poker</h3>
+            <p>Baralho de 52 cartas, distribuição, rodadas e avaliação das combinações.</p>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon">🤖</span>
+            <h3>Bots</h3>
+            <p>Participantes automáticos com decisões simplificadas e registradas na mão.</p>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon">🕘</span>
+            <h3>Histórico</h3>
+            <p>Consulta de cartas, participantes, ações, pote, resultado e vencedor.</p>
+        </article>
+        <article class="feature-card">
+            <span class="feature-icon">📊</span>
+            <h3>Dashboard</h3>
+            <p>Indicadores gerais, ranking de jogadores, mãos recentes e maior pote.</p>
+        </article>
+    </div>
+</section>
+
+<section id="como-usar" class="about-section mb-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">GUIA RÁPIDO</span>
+            <h2>Como usar a aplicação</h2>
+        </div>
+        <span class="about-section-number">04</span>
+    </div>
+
+    <div class="usage-timeline">
+        <article>
+            <span class="usage-number">1</span>
+            <div>
+                <h3>Cadastre um jogador</h3>
+                <p>Informe nome, país, nível e saldo inicial. O sistema cria um documento em <code>jogadores</code>.</p>
+                <a asp-controller="Jogadores" asp-action="Criar">Cadastrar jogador</a>
+            </div>
+        </article>
+        <article>
+            <span class="usage-number">2</span>
+            <div>
+                <h3>Cadastre uma mesa</h3>
+                <p>Defina nome, tipo, blinds, limite de jogadores e status.</p>
+                <a asp-controller="Mesas" asp-action="Criar">Cadastrar mesa</a>
+            </div>
+        </article>
+        <article>
+            <span class="usage-number">3</span>
+            <div>
+                <h3>Escolha o modo</h3>
+                <p>Use a simulação rápida para gerar uma partida inteira ou jogue uma mão contra os bots.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Poker" asp-action="NovaMao">Simular</a>
+                    <a asp-controller="Poker" asp-action="Jogar">Jogar</a>
+                </div>
+            </div>
+        </article>
+        <article>
+            <span class="usage-number">4</span>
+            <div>
+                <h3>Consulte o resultado</h3>
+                <p>Abra o histórico para visualizar o agregado completo, incluindo a ordem das ações.</p>
+                <a asp-controller="Historico" asp-action="Index">Abrir histórico</a>
+            </div>
+        </article>
+        <article>
+            <span class="usage-number">5</span>
+            <div>
+                <h3>Analise os documentos</h3>
+                <p>Use o MongoDB Atlas para observar a estrutura gerada nas collections e comparar com os diagramas.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section id="nosql" class="about-section content-card mb-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">ESTRUTURA DOCUMENTAL</span>
+            <h2>Uso do MongoDB e do modelo NoSQL</h2>
+        </div>
+        <span class="about-section-number">05</span>
+    </div>
+
+    <div class="row g-4 align-items-stretch">
+        <div class="col-xl-5">
+            <p class="about-lead">
+                A collection <code>maos</code> é o principal agregado da solução. Cada documento representa
+                uma partida e concentra os dados que precisam ser lidos em conjunto.
+            </p>
+
+            <p class="collection-selector-help">
+                Selecione uma collection para visualizar um exemplo simplificado do documento persistido.
+            </p>
+
+            <div class="collection-explanation"
+                 id="collection-selector"
+                 role="tablist"
+                 aria-label="Collections do banco poker_simulator">
+                <button class="collection-selector active"
+                        type="button"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="documento-jogadores"
+                        data-collection-target="jogadores">
+                    <span>
+                        <code>jogadores</code>
+                        <small>Cadastro, saldo e estatísticas incorporadas.</small>
+                    </span>
+                    <span class="collection-selector-arrow" aria-hidden="true">→</span>
+                </button>
+
+                <button class="collection-selector"
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="documento-mesas"
+                        data-collection-target="mesas">
+                    <span>
+                        <code>mesas</code>
+                        <small>Blinds, limite, situação e jogadores sentados.</small>
+                    </span>
+                    <span class="collection-selector-arrow" aria-hidden="true">→</span>
+                </button>
+
+                <button class="collection-selector"
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="documento-maos"
+                        data-collection-target="maos">
+                    <span>
+                        <code>maos</code>
+                        <small>Participantes, cartas, ações, pote e resultado.</small>
+                    </span>
+                    <span class="collection-selector-badge">agregado principal</span>
+                    <span class="collection-selector-arrow" aria-hidden="true">→</span>
+                </button>
+
+                <button class="collection-selector"
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="documento-transacoes"
+                        data-collection-target="transacoes">
+                    <span>
+                        <code>transacoes</code>
+                        <small>Movimentações relacionadas ao resultado das mãos.</small>
+                    </span>
+                    <span class="collection-selector-arrow" aria-hidden="true">→</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="col-xl-7">
+            <div class="document-example-stack">
+                <div class="document-example-panel active"
+                     id="documento-jogadores"
+                     role="tabpanel"
+                     data-collection-panel="jogadores">
+                    <div class="document-code">
+                        <div class="document-code-header">
+                            <span>Exemplo simplificado</span>
+                            <code>jogadores</code>
+                        </div>
+<pre><code>{
+  "_id": "7eb93d6455a84ba1a3186884b7c07f17",
+  "Nome": "Luccas Carneiro",
+  "Pais": "Brasil",
+  "Saldo": 1280,
+  "Nivel": "intermediario",
+  "DataCadastro": "2026-07-19T18:30:00Z",
+  "Estatisticas": {
+    "TotalMaosJogadas": 12,
+    "TotalVitorias": 4,
+    "MaiorPoteVencido": 320,
+    "TotalGanhos": 780,
+    "TotalPerdas": 500
+  }
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="document-example-panel"
+                     id="documento-mesas"
+                     role="tabpanel"
+                     data-collection-panel="mesas"
+                     hidden>
+                    <div class="document-code">
+                        <div class="document-code-header">
+                            <span>Exemplo simplificado</span>
+                            <code>mesas</code>
+                        </div>
+<pre><code>{
+  "_id": "335cc7f842354ad3bcaf2a33cb419ab8",
+  "Nome": "Mesa Principal",
+  "Tipo": "cash",
+  "Status": "ativa",
+  "SmallBlind": 5,
+  "BigBlind": 10,
+  "LimiteJogadores": 4,
+  "DataCriacao": "2026-07-19T18:35:00Z",
+  "JogadoresSentados": [
+    {
+      "IdJogador_REF": "7eb93d6455a84ba1a3186884b7c07f17",
+      "Nome": "Luccas Carneiro",
+      "Posicao": 1,
+      "StackAtual": 1000
+    }
+  ]
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="document-example-panel"
+                     id="documento-maos"
+                     role="tabpanel"
+                     data-collection-panel="maos"
+                     hidden>
+                    <div class="document-code">
+                        <div class="document-code-header">
+                            <span>Exemplo simplificado</span>
+                            <code>maos</code>
+                        </div>
+<pre><code>{
+  "_id": "d28fd790f84a4db0a24c95b7d78e3407",
+  "Modo": "interativa",
+  "IdMesa_REF": "335cc7f842354ad3bcaf2a33cb419ab8",
+  "IdJogadorHumano_REF": "7eb93d6455a84ba1a3186884b7c07f17",
+  "DataHoraInicio": "2026-07-19T19:00:00Z",
+  "DataHoraFim": "2026-07-19T19:04:32Z",
+  "PoteAtual": 280,
+  "PoteFinal": 280,
+  "RodadaAtual": "showdown",
+  "Status": "finalizada",
+  "CartasComunitarias": [
+    { "Valor": "A", "Naipe": "copas", "Forca": 14 }
+  ],
+  "Participantes": [
+    {
+      "Nome": "Luccas Carneiro",
+      "EhBot": false,
+      "StackInicial": 1000,
+      "StackFinal": 1280,
+      "CartasPrivadas": [ ... ],
+      "Classificacao": "Dois pares"
+    }
+  ],
+  "Acoes": [
+    {
+      "Nome": "Luccas Carneiro",
+      "Rodada": "flop",
+      "TipoAcao": "raise",
+      "Valor": 40,
+      "Ordem": 7
+    }
+  ],
+  "NomeVencedor": "Luccas Carneiro",
+  "ClassificacaoVencedora": "Dois pares"
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="document-example-panel"
+                     id="documento-transacoes"
+                     role="tabpanel"
+                     data-collection-panel="transacoes"
+                     hidden>
+                    <div class="document-code">
+                        <div class="document-code-header">
+                            <span>Exemplo simplificado</span>
+                            <code>transacoes</code>
+                        </div>
+<pre><code>{
+  "_id": "46b30bb497124ddcac23f42355af2a67",
+  "IdJogador_REF": "7eb93d6455a84ba1a3186884b7c07f17",
+  "Tipo": "resultado_mao",
+  "Valor": 280,
+  "DataHora": "2026-07-19T19:04:32Z",
+  "Status": "confirmada",
+  "Referencia": {
+    "IdMao_REF": "d28fd790f84a4db0a24c95b7d78e3407",
+    "Descricao": "Vitória na Mesa Principal"
+  }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nosql-decisions mt-4">
+        <article>
+            <strong>Documentos incorporados</strong>
+            <p>
+                Cartas, participantes e ações pertencem ao ciclo de vida da mão e são normalmente
+                consultados juntos. Por isso ficam incorporados no documento.
+            </p>
+        </article>
+        <article>
+            <strong>Referências por identificador</strong>
+            <p>
+                Jogador e mesa possuem vida própria. A mão mantém seus identificadores para preservar
+                a associação entre collections.
+            </p>
+        </article>
+        <article>
+            <strong>Atualização incremental</strong>
+            <p>
+                Na partida interativa, o mesmo documento é atualizado à medida que o usuário e os bots
+                realizam ações.
+            </p>
+        </article>
+    </div>
+</section>
+
+<section id="requisitos" class="about-section mb-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">ADERÊNCIA ACADÊMICA</span>
+            <h2>Como a solução atende ao trabalho proposto</h2>
+        </div>
+        <span class="about-section-number">06</span>
+    </div>
+
+    <div class="requirement-table-wrap">
+        <table class="table requirement-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Requisito</th>
+                    <th>Aplicação no projeto</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>SGBD não relacional</td>
+                    <td>MongoDB Atlas, com dados organizados em collections e documentos BSON.</td>
+                </tr>
+                <tr>
+                    <td>Interface desenvolvida pelos alunos</td>
+                    <td>Aplicação web ASP.NET Core MVC com formulários, dashboard, jogo e histórico.</td>
+                </tr>
+                <tr>
+                    <td>Inserção de dados</td>
+                    <td>Cadastros, simulação e partida interativa geram documentos pelo sistema.</td>
+                </tr>
+                <tr>
+                    <td>Consulta de dados</td>
+                    <td>Listagens, detalhes das mãos, ranking, indicadores e histórico completo.</td>
+                </tr>
+                <tr>
+                    <td>Sem ORM</td>
+                    <td>A comunicação é feita diretamente pelo driver oficial <code>MongoDB.Driver</code>.</td>
+                </tr>
+                <tr>
+                    <td>Problema adequado a NoSQL</td>
+                    <td>Uma mão possui arrays e subdocumentos naturalmente agrupados e variáveis.</td>
+                </tr>
+                <tr>
+                    <td>Modelagem conceitual e lógica</td>
+                    <td>Diagramas ER, lógico de alto nível e lógico de baixo nível apresentados ao final.</td>
+                </tr>
+                <tr>
+                    <td>Sistema não trivial</td>
+                    <td>Inclui CRUD, motor de poker, bots, dois modos de partida, histórico e estatísticas.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="about-section content-card mb-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">ESCOPO CONTROLADO</span>
+            <h2>Decisões e limitações</h2>
+        </div>
+    </div>
+
+    <p>
+        Para manter o projeto adequado ao tempo e ao objetivo da disciplina, algumas limitações foram
+        adotadas intencionalmente. O sistema não possui autenticação, apostas com dinheiro real,
+        multiplayer entre usuários, WebSocket, torneios nem potes paralelos complexos.
+    </p>
+    <p class="mb-0">
+        A mão interativa utiliza um jogador humano e bots locais. Cada partida é independente, e ao final
+        o usuário pode iniciar uma nova mão. Essa delimitação mantém o foco na persistência, na atualização
+        dos documentos e na consulta do histórico.
+    </p>
+</section>
+
+<section class="about-section content-card mb-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">EQUIPE</span>
+            <h2>Desenvolvimento</h2>
+        </div>
+    </div>
+
+    <div class="authors-grid">
+        <article class="author-card">
+            <div class="author-avatar">LC</div>
+            <div>
+                <h3>Luccas Carneiro</h3>
+                <p>Matrícula <strong>20.1.8015</strong></p>
+            </div>
+        </article>
+        <article class="author-card">
+            <div class="author-avatar">TK</div>
+            <div>
+                <h3>Thiago Ker</h3>
+                <p>Matrícula <strong>23.1.1111</strong></p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section id="diagramas" class="about-section diagrams-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow text-success">DOCUMENTAÇÃO VISUAL</span>
+            <h2>Diagramas do projeto</h2>
+            <p>
+                Os diagramas são renderizados integralmente na página.
+                Também podem ser abertos em uma nova guia.
+            </p>
+        </div>
+
+        <span class="about-section-number">07</span>
+    </div>
+
+    @{
+        var diagramas = new[]
+        {
+            new
+            {
+                Arquivo = "01_modelo_conceitual_er.png",
+                Titulo = "Figura 1 — Modelo conceitual",
+                Descricao = "Entidades, relacionamentos e cardinalidades do domínio."
+            },
+            new
+            {
+                Arquivo = "02_modelo_logico_alto_nivel.png",
+                Titulo = "Figura 2 — Modelo lógico de alto nível",
+                Descricao = "Collections, agregados e referências principais."
+            },
+            new
+            {
+                Arquivo = "03_modelo_logico_baixo_nivel.png",
+                Titulo = "Figura 3 — Modelo lógico de baixo nível",
+                Descricao = "Campos, arrays, documentos incorporados e referências."
+            },
+            new
+            {
+                Arquivo = "04_arquitetura_aplicacao.png",
+                Titulo = "Figura 4 — Arquitetura da aplicação",
+                Descricao = "Camadas MVC, motor de poker, repositório e MongoDB Atlas."
+            },
+            new
+            {
+                Arquivo = "05_fluxo_simulacao_mao.png",
+                Titulo = "Figura 5 — Fluxo de uma mão",
+                Descricao = "Interação entre interface, controller, motor, repositório e banco."
+            }
+        };
+    }
+
+    <div class="diagram-list">
+        @foreach (var diagrama in diagramas)
+        {
+            var caminho = Url.Content($"~/images/diagramas/{diagrama.Arquivo}");
+
+            <figure class="diagram-card-full">
+                <a class="diagram-image-link"
+                   href="@caminho"
+                   target="_blank"
+                   rel="noopener"
+                   aria-label="Abrir @diagrama.Titulo em uma nova guia">
+
+                    <img class="diagram-image"
+                         src="@caminho"
+                         alt="@diagrama.Titulo"
+                         loading="lazy" />
+                </a>
+
+                <figcaption>
+                    <div>
+                        <strong>@diagrama.Titulo</strong>
+                        <span>@diagrama.Descricao</span>
+                    </div>
+
+                    <a class="btn btn-outline-poker btn-sm"
+                       href="@caminho"
+                       target="_blank"
+                       rel="noopener">
+                        Abrir em nova guia ↗
+                    </a>
+                </figcaption>
+            </figure>
+        }
+    </div>
+</section>
+

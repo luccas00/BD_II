@@ -1,0 +1,43 @@
+@model Jogador
+@{
+    ViewData["Title"] = "Detalhes do jogador";
+}
+
+<div class="page-heading">
+    <div><span class="eyebrow text-success">PERFIL</span><h1>@Model.Nome</h1><p>@Model.Pais · nível @Model.Nivel</p></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">Voltar</a>
+        <a class="btn btn-poker" asp-action="Editar" asp-route-id="@Model.Id">Editar</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <section class="content-card h-100">
+            <span class="eyebrow text-success">SALDO ATUAL</span>
+            <div class="balance-value">@Model.Saldo.ToString("N2")</div>
+            <small class="text-muted">fichas disponíveis</small>
+            <hr />
+            <dl class="detail-list">
+                <div><dt>Cadastro</dt><dd>@Model.DataCadastro.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
+                <div><dt>Identificador</dt><dd><code>@Model.Id</code></dd></div>
+            </dl>
+        </section>
+    </div>
+    <div class="col-lg-8">
+        <section class="content-card h-100">
+            <div class="section-heading"><div><span class="eyebrow text-success">ESTATÍSTICAS EMBUTIDAS</span><h2>Desempenho</h2></div></div>
+            <div class="row g-3">
+                <div class="col-6 col-md-4"><div class="mini-stat"><span>Mãos</span><strong>@Model.Estatisticas.TotalMaosJogadas</strong></div></div>
+                <div class="col-6 col-md-4"><div class="mini-stat"><span>Vitórias</span><strong>@Model.Estatisticas.TotalVitorias</strong></div></div>
+                <div class="col-6 col-md-4"><div class="mini-stat"><span>Taxa</span><strong>@Model.TaxaVitoria.ToString("N1")%</strong></div></div>
+                <div class="col-6 col-md-4"><div class="mini-stat"><span>Maior prêmio</span><strong>@Model.Estatisticas.MaiorPoteVencido.ToString("N2")</strong></div></div>
+                <div class="col-6 col-md-4"><div class="mini-stat"><span>Ganhos</span><strong>@Model.Estatisticas.TotalGanhos.ToString("N2")</strong></div></div>
+                <div class="col-6 col-md-4"><div class="mini-stat"><span>Perdas</span><strong>@Model.Estatisticas.TotalPerdas.ToString("N2")</strong></div></div>
+            </div>
+            <div class="mt-4">
+                <a class="btn btn-outline-poker" asp-controller="Historico" asp-action="Index" asp-route-idJogador="@Model.Id">Ver mãos deste jogador</a>
+            </div>
+        </section>
+    </div>
+</div>

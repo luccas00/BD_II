@@ -1,0 +1,26 @@
+flowchart TB
+    DB["Banco de dados: poker_simulator"]:::database
+
+    J["Collection: jogadores<br/><br/>Dados do jogador<br/>Estatisticas incorporadas"]:::collection
+    M["Collection: mesas<br/><br/>Configuração da mesa<br/>JogadoresSentados incorporados"]:::collection
+    H["Collection: maos<br/><br/>CartasComunitarias incorporadas<br/>Participantes incorporados<br/>CartasPrivadas incorporadas<br/>Acoes incorporadas"]:::aggregate
+    T["Collection: transacoes<br/><br/>Resultado financeiro<br/>Referencia incorporada"]:::collection
+
+    DB --> J
+    DB --> M
+    DB --> H
+    DB --> T
+
+    H -. "IdMesa_REF" .-> M
+    H -. "Participantes[].IdJogador_REF" .-> J
+    M -. "JogadoresSentados[].IdJogador_REF" .-> J
+    T -. "IdJogador_REF" .-> J
+    T -. "Referencia.IdMao_REF" .-> H
+
+    N["As associações entre collections são referências por identificador.<br/>Os dados acessados em conjunto são incorporados no mesmo documento."]:::note
+    H --- N
+
+    classDef database fill:#202938,stroke:#111827,color:#ffffff,stroke-width:2px;
+    classDef collection fill:#e8f1ff,stroke:#2563eb,color:#111827,stroke-width:2px;
+    classDef aggregate fill:#dcfce7,stroke:#16a34a,color:#111827,stroke-width:3px;
+    classDef note fill:#fff7d6,stroke:#ca8a04,color:#111827,stroke-dasharray: 5 5;

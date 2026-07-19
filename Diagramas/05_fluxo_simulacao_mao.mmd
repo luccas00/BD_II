@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+
+    actor Usuario
+    participant View as View Nova Mão
+    participant Controller as PokerController
+    participant Repository as PokerRepository
+    participant Engine as PokerEngine
+    participant Mongo as MongoDB Atlas
+
+    Usuario->>View: Seleciona jogador, mesa, bots e ação
+    View->>Controller: Envia NovaMaoRequest
+
+    Controller->>Repository: ObterJogadorAsync(IdJogador)
+    Repository->>Mongo: Consulta jogadores
+    Mongo-->>Repository: Documento Jogador
+
+    Controller->>Repository: ObterMesaAsync(IdMesa)
+    Repository->>Mongo: Consulta mesas
+    Mongo-->>Repository: Documento Mesa
+
+    Controller->>Engine: GerarMaoSimulada(jogador, mesa, request)
+
+    activate Engine
+    Engine->>Engine: Valida saldo e status da mesa
+    Engine->>Engine: Cria e embaralha baralho
+    Engine->>Engine: Cria bots e distribui cartas
+    Engine->>Engine: Registra blinds e ações
+    Engine->>Engine: Simula flop, turn e river
+    Engine->>Engine: Avalia combinações
+    Engine->>Engine: Calcula pote, vencedor e stacks finais
+    Engine-->>Controller: Documento Mao completo
+    deactivate Engine
+
+    Controller->>Repository: SalvarResultadoMaoAsync(mao, jogador)
+
+    activate Repository
+    Repository->>Mongo: Insere documento em maos
+    Repository->>Mongo: Atualiza saldo e estatísticas em jogadores
+    Repository->>Mongo: Insere resultado em transacoes
+    Mongo-->>Repository: Operações confirmadas
+    Repository-->>Controller: Concluído
+    deactivate Repository
+
+    Controller-->>View: Redireciona para detalhes/histórico
+    View-->>Usuario: Exibe cartas, ações, pote e vencedor

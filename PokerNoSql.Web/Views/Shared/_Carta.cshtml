@@ -1,0 +1,5 @@
+@model Carta
+<span class="playing-card @(Model.EhVermelha ? "red-card" : "black-card")" title="@Model.Valor de @Model.Naipe">
+    <span class="card-value">@Model.Valor</span>
+    <span class="card-suit">@Model.SimboloNaipe</span>
+</span>

@@ -1,0 +1,94 @@
+@model HistoricoViewModel
+@{
+    ViewData["Title"] = "Histórico";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow text-success">CONSULTA</span>
+        <h1>Histórico de mãos</h1>
+        <p>Visualize os agregados persistidos na collection <code>maos</code>, incluindo partidas interativas em andamento.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-poker" asp-controller="Poker" asp-action="NovaMao">Simulação rápida</a>
+        <a class="btn btn-poker" asp-controller="Poker" asp-action="Jogar">♠ Jogar uma mão</a>
+    </div>
+</div>
+
+<section class="content-card mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-7">
+            <label asp-for="IdJogador" class="form-label">Filtrar por jogador</label>
+            <select asp-for="IdJogador" class="form-select">
+                <option value="">Todos os jogadores</option>
+                @foreach (var jogador in Model.Jogadores)
+                {
+                    <option value="@jogador.Id">@jogador.Nome</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-auto"><button class="btn btn-outline-poker w-100" type="submit">Aplicar filtro</button></div>
+        <div class="col-md-auto"><a class="btn btn-outline-secondary w-100" asp-action="Index">Limpar</a></div>
+    </form>
+</section>
+
+<section class="content-card">
+    @if (Model.Maos.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-icon">♥</div>
+            <h3>Nenhuma mão encontrada</h3>
+            <p>Execute uma simulação ou jogue uma mão para gerar o primeiro documento.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a class="btn btn-outline-poker" asp-controller="Poker" asp-action="NovaMao">Simular mão</a>
+                <a class="btn btn-poker" asp-controller="Poker" asp-action="Jogar">Jogar mão</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle app-table">
+                <thead><tr><th>Data</th><th>Modo</th><th>Mesa</th><th>Participantes</th><th>Status / vencedor</th><th>Pote</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    @foreach (var mao in Model.Maos)
+                    {
+                        <tr>
+                            <td>@mao.DataHoraInicio.ToLocalTime().ToString("dd/MM/yyyy")<br /><small>@mao.DataHoraInicio.ToLocalTime().ToString("HH:mm:ss")</small></td>
+                            <td><span class="status-pill">@(mao.EhInterativa ? "interativa" : "simulada")</span></td>
+                            <td>@mao.NomeMesa</td>
+                            <td>@mao.Participantes.Count</td>
+                            <td>
+                                @if (mao.EmAndamento)
+                                {
+                                    <strong>Em andamento</strong>
+                                    <br />
+
+                                    <small>@mao.RodadaAtual</small>
+                                }
+                                else
+                                {
+                                    <strong>@mao.NomeVencedor</strong>
+                                    <br />
+
+                                    <small>@mao.ClassificacaoVencedora</small>
+                                }
+                            </td>
+                            <td>@((mao.EmAndamento ? mao.PoteAtual : mao.PoteFinal).ToString("N2"))</td>
+                            <td class="text-end">
+                                @if (mao.EmAndamento && mao.EhInterativa)
+                                {
+                                    <a class="btn btn-sm btn-poker" asp-controller="Poker" asp-action="Partida" asp-route-id="@mao.Id">Continuar mão</a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-sm btn-outline-poker" asp-action="Detalhe" asp-route-id="@mao.Id">Abrir documento</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

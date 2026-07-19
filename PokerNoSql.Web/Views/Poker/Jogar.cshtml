@@ -1,0 +1,137 @@
+@model IniciarPartidaRequest
+@{
+    ViewData["Title"] = "Jogar uma mão";
+    var jogadores = ViewBag.Jogadores as List<Jogador> ?? new();
+    var mesas = ViewBag.Mesas as List<Mesa> ?? new();
+    var podeJogar = jogadores.Count > 0 && mesas.Count > 0;
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow text-success">MODO INTERATIVO</span>
+        <h1>Jogar uma mão de Texas Hold'em</h1>
+        <p>Jogue uma única mão contra bots. Você decide no pre-flop, flop, turn e river; cada ação atualiza o mesmo documento no MongoDB.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="NovaMao">Usar simulação rápida</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="content-card form-card">
+            @if (!podeJogar)
+            {
+                <div class="alert alert-warning">
+                    Para jogar, é necessário possuir pelo menos um jogador e uma mesa ativa.
+                    <div class="mt-2 d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-dark" asp-controller="Jogadores" asp-action="Criar">Cadastrar jogador</a>
+                        <a class="btn btn-sm btn-outline-dark" asp-controller="Mesas" asp-action="Criar">Criar mesa</a>
+                    </div>
+                </div>
+            }
+
+            <form asp-action="Jogar" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="IdJogador" class="form-label">Jogador humano</label>
+                    <select asp-for="IdJogador" class="form-select" disabled="@(!podeJogar)">
+                        <option value="">Selecione...</option>
+                        @foreach (var jogador in jogadores)
+                        {
+                            <option value="@jogador.Id">@jogador.Nome — saldo @jogador.Saldo.ToString("N2")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="IdJogador" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="IdMesa" class="form-label">Mesa</label>
+                    <select asp-for="IdMesa" class="form-select" id="mesaSelect" disabled="@(!podeJogar)">
+                        <option value="">Selecione...</option>
+                        @foreach (var mesa in mesas)
+                        {
+                            <option value="@mesa.Id" data-limit="@mesa.LimiteJogadores">
+                                @mesa.Nome — blinds @mesa.SmallBlind.ToString("N0")/@mesa.BigBlind.ToString("N0")
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="IdMesa" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="QuantidadeBots" class="form-label">Quantidade de bots</label>
+                    <select asp-for="QuantidadeBots" class="form-select" id="botsSelect" disabled="@(!podeJogar)">
+                        <option value="2">2 bots</option>
+                        <option value="3">3 bots</option>
+                        <option value="4">4 bots</option>
+                        <option value="5">5 bots</option>
+                    </select>
+                    <span asp-validation-for="QuantidadeBots" class="text-danger"></span>
+                    <small id="limiteMesa" class="form-text text-muted"></small>
+                </div>
+
+                <div class="alert alert-light border">
+                    <strong>Como funciona:</strong> você começa no small blind, um bot paga o big blind e as cartas dos bots permanecem ocultas até o showdown.
+                </div>
+
+                <div class="form-actions">
+                    <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancelar</a>
+                    <button class="btn btn-poker" type="submit" disabled="@(!podeJogar)">♠ Iniciar mão</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="content-card mb-4">
+            <span class="eyebrow text-success">UMA DECISÃO POR RODADA</span>
+            <ol class="flow-list">
+                <li><span>1</span><div><strong>Pre-flop</strong><small>Veja suas duas cartas e escolha a primeira ação.</small></div></li>
+                <li><span>2</span><div><strong>Flop</strong><small>Três cartas comunitárias são reveladas.</small></div></li>
+                <li><span>3</span><div><strong>Turn e river</strong><small>Uma nova carta é revelada em cada rodada.</small></div></li>
+                <li><span>4</span><div><strong>Showdown</strong><small>As cartas dos bots são abertas e o vencedor é calculado.</small></div></li>
+            </ol>
+        </section>
+
+        <section class="content-card document-preview">
+            <span class="eyebrow text-success">ATUALIZAÇÃO DOCUMENTAL</span>
+            <pre><code>{
+  "Modo": "interativa",
+  "Status": "em_andamento",
+  "RodadaAtual": "flop",
+  "PoteAtual": 40,
+  "CartasComunitarias": [ ... ],
+  "Acoes": [ ... ]
+}</code></pre>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const mesa = document.getElementById('mesaSelect');
+            const bots = document.getElementById('botsSelect');
+            const limite = document.getElementById('limiteMesa');
+
+            function atualizarLimite() {
+                if (!mesa || !bots || !limite) return;
+                const option = mesa.options[mesa.selectedIndex];
+                const limiteJogadores = Number(option?.dataset?.limit || 0);
+                if (!limiteJogadores) {
+                    limite.textContent = '';
+                    return;
+                }
+
+                const maxBots = Math.max(2, Math.min(5, limiteJogadores - 1));
+                [...bots.options].forEach(item => item.disabled = Number(item.value) > maxBots);
+                if (Number(bots.value) > maxBots) bots.value = maxBots.toString();
+                limite.textContent = `A mesa aceita até ${maxBots} bots e 1 jogador humano.`;
+            }
+
+            mesa?.addEventListener('change', atualizarLimite);
+            atualizarLimite();
+        })();
+    </script>
+}

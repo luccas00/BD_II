@@ -1,0 +1,15 @@
+@model Mesa
+@{
+    ViewData["Title"] = "Excluir mesa";
+}
+
+<section class="content-card confirm-card">
+    <div class="confirm-icon">!</div>
+    <span class="eyebrow text-danger">CONFIRMAÇÃO</span>
+    <h1>Excluir @Model.Nome?</h1>
+    <p>A mesa será removida da configuração, mas as mãos que a referenciam permanecerão disponíveis no histórico.</p>
+    <form asp-action="Excluir" asp-route-id="@Model.Id" method="post" class="d-flex justify-content-center gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        <button class="btn btn-danger" type="submit">Excluir mesa</button>
+    </form>
+</section>

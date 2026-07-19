@@ -1,0 +1,93 @@
+erDiagram
+    JOGADOR {
+        string id PK
+        string nome
+        string pais
+        decimal saldo
+        string nivel
+        datetime dataCadastro
+        int totalMaosJogadas
+        int totalVitorias
+        decimal maiorPoteVencido
+        decimal totalGanhos
+        decimal totalPerdas
+    }
+
+    MESA {
+        string id PK
+        string nome
+        string tipo
+        string status
+        decimal smallBlind
+        decimal bigBlind
+        int limiteJogadores
+        datetime dataCriacao
+    }
+
+    ASSENTO_MESA {
+        int posicao
+        decimal stackAtual
+    }
+
+    MAO {
+        string id PK
+        datetime dataHoraInicio
+        datetime dataHoraFim
+        decimal poteFinal
+        string status
+        string nomeVencedor
+        string classificacaoVencedora
+        string resultadoDescricao
+    }
+
+    PARTICIPACAO {
+        boolean ehBot
+        int posicao
+        decimal stackInicial
+        decimal stackFinal
+        decimal valorApostado
+        string resultado
+        decimal valorGanho
+        boolean desistiu
+        long pontuacaoFinal
+        string classificacao
+    }
+
+    ACAO {
+        string tipoAcao
+        string rodada
+        decimal valor
+        int ordem
+        datetime dataHora
+    }
+
+    CARTA {
+        string valor
+        string naipe
+        int forca
+    }
+
+    TRANSACAO {
+        string id PK
+        string tipo
+        decimal valor
+        datetime dataHora
+        string status
+        string descricao
+    }
+
+    JOGADOR ||--o{ ASSENTO_MESA : ocupa
+    MESA ||--o{ ASSENTO_MESA : possui
+
+    MESA ||--o{ MAO : hospeda
+    MAO ||--|{ PARTICIPACAO : possui
+    JOGADOR o|--o{ PARTICIPACAO : realiza
+
+    PARTICIPACAO ||--|{ CARTA : recebe_privadas
+    MAO ||--|{ CARTA : revela_comunitarias
+
+    PARTICIPACAO ||--o{ ACAO : executa
+    MAO ||--o{ ACAO : registra
+
+    JOGADOR ||--o{ TRANSACAO : possui
+    MAO o|--o{ TRANSACAO : origina

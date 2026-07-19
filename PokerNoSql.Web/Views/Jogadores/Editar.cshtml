@@ -1,0 +1,46 @@
+@model Jogador
+@{
+    ViewData["Title"] = "Editar jogador";
+}
+
+<div class="page-heading compact">
+    <div><span class="eyebrow text-success">JOGADORES</span><h1>Editar jogador</h1><p>Atualize o perfil e o saldo disponível.</p></div>
+</div>
+
+<section class="content-card form-card">
+    <form asp-action="Editar" asp-route-id="@Model.Id" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-7">
+                <label asp-for="Nome" class="form-label">Nome</label>
+                <input asp-for="Nome" class="form-control" autofocus />
+                <span asp-validation-for="Nome" class="text-danger"></span>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="Pais" class="form-label">País</label>
+                <input asp-for="Pais" class="form-control" />
+                <span asp-validation-for="Pais" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Saldo" class="form-label">Saldo</label>
+                <input asp-for="Saldo" class="form-control" type="number" min="0" step="0.01" />
+                <span asp-validation-for="Saldo" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Nivel" class="form-label">Nível</label>
+                <select asp-for="Nivel" class="form-select">
+                    <option value="iniciante">Iniciante</option>
+                    <option value="intermediario">Intermediário</option>
+                    <option value="avancado">Avançado</option>
+                </select>
+                <span asp-validation-for="Nivel" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            <button class="btn btn-poker" type="submit">Salvar alterações</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

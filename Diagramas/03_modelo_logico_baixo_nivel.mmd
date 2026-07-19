@@ -1,0 +1,130 @@
+classDiagram
+    direction LR
+
+    class JogadorDocument {
+        <<collection jogadores>>
+        +string _id
+        +string Nome
+        +string Pais
+        +decimal Saldo
+        +string Nivel
+        +datetime DataCadastro
+        +EstatisticasJogador Estatisticas
+    }
+
+    class EstatisticasJogador {
+        <<embedded document>>
+        +int TotalMaosJogadas
+        +int TotalVitorias
+        +decimal MaiorPoteVencido
+        +decimal TotalGanhos
+        +decimal TotalPerdas
+    }
+
+    class MesaDocument {
+        <<collection mesas>>
+        +string _id
+        +string Nome
+        +string Tipo
+        +string Status
+        +decimal SmallBlind
+        +decimal BigBlind
+        +int LimiteJogadores
+        +datetime DataCriacao
+        +JogadorSentado[] JogadoresSentados
+    }
+
+    class JogadorSentado {
+        <<embedded document>>
+        +string IdJogador_REF
+        +string Nome
+        +int Posicao
+        +decimal StackAtual
+    }
+
+    class MaoDocument {
+        <<collection maos>>
+        +string _id
+        +string IdMesa_REF
+        +string NomeMesa
+        +datetime DataHoraInicio
+        +datetime DataHoraFim
+        +decimal PoteFinal
+        +string Status
+        +string Vencedor_REF
+        +string NomeVencedor
+        +string ClassificacaoVencedora
+        +string ResultadoDescricao
+        +Carta[] CartasComunitarias
+        +ParticipanteMao[] Participantes
+        +AcaoPoker[] Acoes
+    }
+
+    class Carta {
+        <<embedded document>>
+        +string Valor
+        +string Naipe
+        +int Forca
+    }
+
+    class ParticipanteMao {
+        <<embedded document>>
+        +string IdJogador_REF
+        +string Nome
+        +boolean EhBot
+        +int Posicao
+        +decimal StackInicial
+        +decimal StackFinal
+        +decimal ValorApostado
+        +string Resultado
+        +decimal ValorGanho
+        +boolean Desistiu
+        +Carta[] CartasPrivadas
+        +long PontuacaoFinal
+        +string Classificacao
+    }
+
+    class AcaoPoker {
+        <<embedded document>>
+        +string IdJogador_REF
+        +string Nome
+        +string TipoAcao
+        +string Rodada
+        +decimal Valor
+        +int Ordem
+        +datetime DataHora
+    }
+
+    class TransacaoDocument {
+        <<collection transacoes>>
+        +string _id
+        +string IdJogador_REF
+        +string Tipo
+        +decimal Valor
+        +datetime DataHora
+        +string Status
+        +ReferenciaTransacao Referencia
+    }
+
+    class ReferenciaTransacao {
+        <<embedded document>>
+        +string IdMao_REF
+        +string Descricao
+    }
+
+    JogadorDocument *-- "1" EstatisticasJogador : Estatisticas
+    MesaDocument *-- "0..*" JogadorSentado : JogadoresSentados
+
+    MaoDocument *-- "5" Carta : CartasComunitarias
+    MaoDocument *-- "3..6" ParticipanteMao : Participantes
+    ParticipanteMao *-- "2" Carta : CartasPrivadas
+    MaoDocument *-- "0..*" AcaoPoker : Acoes
+
+    TransacaoDocument *-- "1" ReferenciaTransacao : Referencia
+
+    MaoDocument ..> MesaDocument : IdMesa_REF
+    ParticipanteMao ..> JogadorDocument : IdJogador_REF
+    JogadorSentado ..> JogadorDocument : IdJogador_REF
+    AcaoPoker ..> JogadorDocument : IdJogador_REF
+    TransacaoDocument ..> JogadorDocument : IdJogador_REF
+    ReferenciaTransacao ..> MaoDocument : IdMao_REF

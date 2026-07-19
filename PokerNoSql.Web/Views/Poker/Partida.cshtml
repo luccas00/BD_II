@@ -1,0 +1,219 @@
+@using System.Globalization
+@model PartidaViewModel
+@{
+    ViewData["Title"] = Model.Mao.EmAndamento ? "Mão em andamento" : "Resultado da mão";
+    var mao = Model.Mao;
+    var humano = Model.Humano;
+    var rodadaNome = mao.RodadaAtual switch
+    {
+        "pre-flop" => "Pre-flop",
+        "flop" => "Flop",
+        "turn" => "Turn",
+        "river" => "River",
+        _ => "Showdown"
+    };
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow text-success">MÃO INTERATIVA</span>
+        <h1>@Model.Mesa.Nome</h1>
+        <p>
+            @rodadaNome · @mao.Participantes.Count participantes ·
+            ID <code>@mao.Id</code>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-controller="Historico" asp-action="Index">Histórico</a>
+        <a class="btn btn-outline-poker" asp-action="NovaMao">Simulação rápida</a>
+    </div>
+</div>
+
+@if (mao.EmAndamento)
+{
+    <section class="game-status-bar mb-4">
+        <div><span>RODADA</span><strong>@rodadaNome</strong></div>
+        <div><span>POTE</span><strong>@mao.PoteAtual.ToString("N2")</strong></div>
+        <div><span>SEU STACK</span><strong>@humano.StackAtual.ToString("N2")</strong></div>
+        <div><span>PARA PAGAR</span><strong>@Model.ValorParaPagar.ToString("N2")</strong></div>
+    </section>
+}
+else
+{
+    <section class="result-banner mb-4">
+        <div>
+            <span>RESULTADO</span>
+            <h2>@mao.ResultadoDescricao</h2>
+            <p class="mb-0">Pote final: <strong>@mao.PoteFinal.ToString("N2") fichas</strong></p>
+        </div>
+        <div class="winner-badge">🏆</div>
+    </section>
+}
+
+<section class="poker-board interactive-board mb-4">
+    <div class="board-topline">
+        <span class="board-label">CARTAS COMUNITÁRIAS</span>
+        <span class="status-pill">@rodadaNome</span>
+    </div>
+    <div class="cards-row">
+        @foreach (var carta in mao.CartasComunitarias)
+        {
+            <partial name="_Carta" model="carta" />
+        }
+        @for (var i = mao.CartasComunitarias.Count; i < 5; i++)
+        {
+            <span class="playing-card card-back" title="Carta ainda não revelada">♠</span>
+        }
+    </div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <article class="participant-card human-seat @(humano.Resultado is "venceu" or "empatou" ? "participant-winner" : humano.Desistiu ? "participant-fold" : string.Empty)">
+            <div class="d-flex justify-content-between align-items-start">
+                <div><small>VOCÊ · SMALL BLIND</small><h3>@humano.Nome</h3></div>
+                <span class="status-pill">@(mao.EmAndamento ? "jogando" : humano.Resultado)</span>
+            </div>
+            <div class="cards-row my-3">
+                @foreach (var carta in humano.CartasPrivadas)
+                {
+                    <partial name="_Carta" model="carta" />
+                }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(humano.Classificacao))
+            {
+                <p class="hand-classification">@humano.Classificacao</p>
+            }
+            <dl class="detail-list">
+                <div><dt>Stack atual</dt><dd><strong>@humano.StackAtual.ToString("N2")</strong></dd></div>
+                <div><dt>Aposta na rodada</dt><dd>@humano.ApostaRodada.ToString("N2")</dd></div>
+                <div><dt>Total apostado</dt><dd>@humano.ValorApostado.ToString("N2")</dd></div>
+            </dl>
+        </article>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="row g-3">
+            @foreach (var bot in mao.Participantes.Where(x => x.EhBot).OrderBy(x => x.Posicao))
+            {
+                <div class="col-md-6">
+                    <article class="participant-card bot-seat @(bot.Resultado is "venceu" or "empatou" ? "participant-winner" : bot.Desistiu ? "participant-fold" : string.Empty)">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div><small>BOT · POSIÇÃO @bot.Posicao</small><h3>@bot.Nome</h3></div>
+                            <span class="status-pill">@(bot.Desistiu ? "fold" : bot.EstaAllIn ? "all-in" : mao.EmAndamento ? "ativo" : bot.Resultado)</span>
+                        </div>
+                        <div class="cards-row cards-small my-3">
+                            @if (mao.EmAndamento)
+                            {
+                                <span class="playing-card card-back">♠</span>
+                                <span class="playing-card card-back">♠</span>
+                            }
+                            else
+                            {
+                                @foreach (var carta in bot.CartasPrivadas)
+                                {
+                                    <partial name="_Carta" model="carta" />
+                                }
+                            }
+                        </div>
+                        @if (!mao.EmAndamento && !string.IsNullOrWhiteSpace(bot.Classificacao))
+                        {
+                            <p class="hand-classification">@bot.Classificacao</p>
+                        }
+                        <dl class="detail-list">
+                            <div><dt>Stack</dt><dd>@bot.StackAtual.ToString("N2")</dd></div>
+                            <div><dt>Aposta na rodada</dt><dd>@bot.ApostaRodada.ToString("N2")</dd></div>
+                        </dl>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.PodeAgir)
+{
+    <section class="content-card game-actions mb-4">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow text-success">SUA DECISÃO</span>
+                <h2>Escolha uma ação</h2>
+            </div>
+            <span class="status-pill">Uma ação por rodada</span>
+        </div>
+
+        <form asp-action="Acao" method="post">
+            <input type="hidden" name="IdMao" value="@mao.Id" />
+
+            <div class="action-buttons">
+                <button class="btn btn-outline-secondary" type="submit" name="Acao" value="fold">Fold</button>
+                <button class="btn btn-outline-poker" type="submit" name="Acao" value="check" disabled="@(!Model.PodeDarCheck)">Check</button>
+                <button class="btn btn-poker" type="submit" name="Acao" value="call" disabled="@(Model.ValorParaPagar <= 0)">
+                    Call @Model.ValorParaPagar.ToString("N2")
+                </button>
+                <button class="btn btn-outline-danger" type="submit" name="Acao" value="all-in">All-in @humano.StackAtual.ToString("N2")</button>
+            </div>
+
+            <div class="raise-panel mt-3">
+                <div>
+                    <label for="valorRaise" class="form-label mb-1">Raise — total da aposta nesta rodada</label>
+                    <small class="d-block text-muted">Mínimo @Model.RaiseMinimo.ToString("N2") · máximo @Model.RaiseMaximo.ToString("N2")</small>
+                </div>
+                <div class="input-group raise-input">
+                    <span class="input-group-text">♠</span>
+                    <input
+                        id="valorRaise"
+                        name="ValorRaise"
+                        class="form-control"
+                        type="number"
+                        min="@Model.RaiseMinimo.ToString("0.##", CultureInfo.InvariantCulture)"
+                        max="@Model.RaiseMaximo.ToString("0.##", CultureInfo.InvariantCulture)"
+                        step="0.01"
+                        value="@Math.Min(Model.RaiseMinimo, Model.RaiseMaximo).ToString("0.##", CultureInfo.InvariantCulture)" />
+                    <button class="btn btn-poker" type="submit" name="Acao" value="raise" disabled="@(Model.RaiseMaximo < Model.RaiseMinimo)">Raise</button>
+                </div>
+            </div>
+        </form>
+    </section>
+}
+else if (!mao.EmAndamento)
+{
+    <section class="content-card text-center mb-4">
+        <span class="eyebrow text-success">MÃO CONCLUÍDA</span>
+        <h2 class="h4 mt-2">Deseja jogar novamente?</h2>
+        <p class="text-muted">Uma nova mão será criada com o mesmo jogador, mesa e quantidade de bots.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-poker"
+               asp-action="Jogar"
+               asp-route-idJogador="@mao.IdJogadorHumano_REF"
+               asp-route-idMesa="@mao.IdMesa_REF"
+               asp-route-quantidadeBots="@Model.QuantidadeBots">Jogar outra mão</a>
+            <a class="btn btn-outline-secondary" asp-controller="Historico" asp-action="Detalhe" asp-route-id="@mao.Id">Abrir documento final</a>
+        </div>
+    </section>
+}
+
+<section class="content-card">
+    <div class="section-heading">
+        <div><span class="eyebrow text-success">HISTÓRICO DA MÃO</span><h2>Ações registradas</h2></div>
+        <span class="status-pill">@mao.Acoes.Count ações</span>
+    </div>
+
+    @if (mao.Acoes.Count == 0)
+    {
+        <p class="text-muted mb-0">Nenhuma ação registrada.</p>
+    }
+    else
+    {
+        <div class="action-timeline">
+            @foreach (var acao in mao.Acoes.OrderBy(x => x.Ordem))
+            {
+                <div class="action-item">
+                    <span class="action-order">@acao.Ordem</span>
+                    <div><strong>@acao.Nome</strong><small>@acao.Rodada · @acao.TipoAcao</small></div>
+                    <span class="action-value">@(acao.Valor > 0 ? acao.Valor.ToString("N2") : "—")</span>
+                </div>
+            }
+        </div>
+    }
+</section>

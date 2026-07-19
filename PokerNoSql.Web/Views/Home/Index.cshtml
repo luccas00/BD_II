@@ -1,0 +1,156 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="hero-panel mb-4">
+    <div>
+        <span class="eyebrow">SIMULADOR TEXAS HOLD'EM</span>
+        <h1>Banco documental aplicado a partidas de poker</h1>
+        <p>Cada mão é persistida como um agregado completo, contendo participantes, cartas privadas, cartas comunitárias, ações e resultado.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-poker" asp-controller="Poker" asp-action="Jogar">♠ Jogar uma mão</a>
+            <a class="btn btn-outline-light" asp-controller="Poker" asp-action="NovaMao">▶ Simulação rápida</a>
+            <a class="btn btn-outline-light" asp-controller="Historico" asp-action="Index">Consultar histórico</a>
+        </div>
+    </div>
+    <div class="hero-symbols" aria-hidden="true">♠ <span>♥</span> ♣ <span>♦</span></div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="metric-card">
+            <span>Jogadores</span>
+            <strong>@Model.TotalJogadores</strong>
+            <small>documentos cadastrados</small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card">
+            <span>Mesas</span>
+            <strong>@Model.TotalMesas</strong>
+            <small>configurações disponíveis</small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card">
+            <span>Mãos salvas</span>
+            <strong>@Model.TotalMaos</strong>
+            <small>agregados no MongoDB</small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card">
+            <span>Maior pote</span>
+            <strong>@Model.MaiorPote.ToString("N2")</strong>
+            <small>fichas</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="content-card h-100">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow text-success">ATIVIDADE RECENTE</span>
+                    <h2>Últimas mãos</h2>
+                </div>
+                <a asp-controller="Historico" asp-action="Index">Ver todas</a>
+            </div>
+
+            @if (Model.UltimasMaos.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">♠</div>
+                    <h3>Nenhuma mão simulada</h3>
+                    <p>Cadastre jogador e mesa ou prepare os dados de demonstração.</p>
+                    <form asp-action="PrepararDemo" method="post">
+                        <button class="btn btn-outline-poker" type="submit">Preparar dados de demonstração</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle app-table">
+                        <thead>
+                            <tr><th>Data</th><th>Mesa</th><th>Vencedor</th><th>Pote</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var mao in Model.UltimasMaos)
+                            {
+                                <tr>
+                                    <td>@mao.DataHoraInicio.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@mao.NomeMesa</td>
+                                    <td>
+                                        @if (mao.EmAndamento)
+                                        {
+                                            <strong>Em andamento</strong>
+                                            <br />
+
+                                            <small>@mao.RodadaAtual</small>
+                                        }
+                                        else
+                                        {
+                                            <strong>@mao.NomeVencedor</strong>
+                                            <br />
+
+                                            <small>@mao.ClassificacaoVencedora</small>
+                                        }
+                                    </td>
+                                    <td>@((mao.EmAndamento ? mao.PoteAtual : mao.PoteFinal).ToString("N2"))</td>
+                                    <td class="text-end">
+                                        @if (mao.EmAndamento && mao.EhInterativa)
+                                        {
+                                            <a class="btn btn-sm btn-poker" asp-controller="Poker" asp-action="Partida" asp-route-id="@mao.Id">Continuar</a>
+                                        }
+                                        else
+                                        {
+                                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Historico" asp-action="Detalhe" asp-route-id="@mao.Id">Abrir</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="content-card mb-4">
+            <div class="section-heading">
+                <div><span class="eyebrow text-success">RANKING</span><h2>Jogadores</h2></div>
+            </div>
+            @if (Model.Ranking.Count == 0)
+            {
+                <p class="text-muted mb-0">Nenhum jogador cadastrado.</p>
+            }
+            else
+            {
+                <ol class="ranking-list">
+                    @foreach (var jogador in Model.Ranking)
+                    {
+                        <li>
+                            <div><strong>@jogador.Nome</strong><small>@jogador.Estatisticas.TotalVitorias vitória(s)</small></div>
+                            <span>@jogador.Saldo.ToString("N2")</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+
+        <section class="content-card">
+            <span class="eyebrow text-success">BANCO DE DADOS</span>
+            <h2 class="h4">Resumo técnico</h2>
+            <p class="text-muted">Collections principais:</p>
+            <div class="collection-list">
+                <code>jogadores</code><code>mesas</code><code>maos</code><code>transacoes</code>
+            </div>
+            <hr />
+            <small class="text-muted">Total de fichas dos jogadores: <strong>@Model.TotalFichas.ToString("N2")</strong></small>
+        </section>
+    </div>
+</div>

@@ -1,0 +1,57 @@
+# Build do .NET
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# JetBrains / VS Code
+.idea/
+.vscode/
+*.DotSettings.user
+_ReSharper*/
+
+# Testes e cobertura
+TestResults/
+**/TestResults/
+*.coverage
+*.coveragexml
+coverage/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+*.temp
+*.bak
+*.binlog
+
+# Segredos e configurações locais
+# Mantenha apenas appsettings.Example.json no repositório.
+appsettings.json
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.Local.json
+!appsettings.Example.json
+secrets.json
+.env
+.env.*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Arquivos gerados pelo usuário/IDE
+PokerNoSql.Web.csproj.user

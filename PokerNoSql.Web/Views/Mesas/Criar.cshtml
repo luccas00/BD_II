@@ -1,0 +1,50 @@
+@model Mesa
+@{
+    ViewData["Title"] = "Nova mesa";
+}
+
+<div class="page-heading compact">
+    <div><span class="eyebrow text-success">MESAS</span><h1>Nova mesa</h1><p>Configure o ambiente em que as mãos serão simuladas.</p></div>
+</div>
+
+<section class="content-card form-card">
+    <form asp-action="Criar" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Nome" class="form-label">Nome da mesa</label>
+                <input asp-for="Nome" class="form-control" placeholder="Ex.: Mesa Universitária" autofocus />
+                <span asp-validation-for="Nome" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Tipo" class="form-label">Tipo</label>
+                <select asp-for="Tipo" class="form-select"><option value="cash">Cash</option><option value="torneio">Torneio</option></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="SmallBlind" class="form-label">Small blind</label>
+                <input asp-for="SmallBlind" class="form-control" type="number" min="0.01" step="0.01" />
+                <span asp-validation-for="SmallBlind" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="BigBlind" class="form-label">Big blind</label>
+                <input asp-for="BigBlind" class="form-control" type="number" min="0.01" step="0.01" />
+                <span asp-validation-for="BigBlind" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LimiteJogadores" class="form-label">Limite de jogadores</label>
+                <input asp-for="LimiteJogadores" class="form-control" type="number" min="3" max="6" />
+                <span asp-validation-for="LimiteJogadores" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Status" class="form-label">Status</label>
+                <select asp-for="Status" class="form-select"><option value="ativa">Ativa</option><option value="inativa">Inativa</option></select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            <button class="btn btn-poker" type="submit">Salvar mesa</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
