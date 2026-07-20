@@ -2,6 +2,8 @@
 
 > Trabalho Prático da disciplina **Banco de Dados II** – Universidade Federal de Ouro Preto (UFOP)
 
+- [Apresentação YouTube](https://youtu.be/zyHhPe_RFco)
+
 ## Integrantes
 
 - **Luccas Carneiro** – 20.1.8015
